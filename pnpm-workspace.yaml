@@ -21,18 +21,19 @@ allowBuilds:
 # check how to change pkgs with: .pnpmfile.mjs at: https://pnpm.io/pnpmfile
 # ----------------------
 minimumReleaseAgeExclude:
-  - mongoose@9.7.0
-  - '@takumi-rs/core-darwin-arm64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-darwin-x64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-linux-arm64-gnu@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-linux-arm64-musl@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-linux-x64-gnu@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-linux-x64-musl@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-win32-arm64-msvc@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core-win32-x64-msvc@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/core@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - '@takumi-rs/helpers@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0'
-  - electron@42.4.0 || 44.4.1
+  - mongoose@9.7.0 || 9.13.2
+  - '@nuxt/content@3.17.0'
+  - '@takumi-rs/core-darwin-arm64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-darwin-x64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-linux-arm64-gnu@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-linux-arm64-musl@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-linux-x64-gnu@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-linux-x64-musl@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-win32-arm64-msvc@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core-win32-x64-msvc@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/core@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - '@takumi-rs/helpers@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
+  - electron@42.4.0 || 44.4.1 || 45.3.0
   - nuxt-schema-org@6.1.1
   - '@nuxtjs/seo@5.2.1 || 5.3.16'
   - nodemailer@8.0.11 || 10.0.9
@@ -109,19 +110,26 @@ minimumReleaseAgeExclude:
   - '@vue/runtime-dom@3.5.45'
   - '@vue/server-renderer@3.5.45'
   - '@vue/shared@3.5.45'
-  - vue@3.5.45
+  - vue@3.5.47
+  - '@types/bun@1.4.5'
+  - bun-types@1.4.5
+  - electrobun@2.0.7
+  - '@iconify-json/devicon-plain@1.2.79'
+  - '@iconify-json/lucide@1.2.164'
+  - '@iconify-json/material-symbols@1.2.102'
+  - '@iconify-json/vscode-icons@1.2.104'
+  - '@nuxt/icon@2.6.5'
 
 overrides:
   # nuxt-schema-org: 6.0.4
   # "@nuxtjs/seo": 5.3.12
   # "@nuxtjs/sitemap": 8.3.4 # test 8.5.0
-  # pin to the version vue-i18n@11.4.10 needs: 11.4.8 lacks toDevtoolsGroupId
-  "@intlify/shared": 11.4.10
+  # "@intlify/shared": 11.4.10 # removed: vue-i18n@11.4.25 & @intlify/core-base@11.4.25 require @intlify/shared@11.4.25 (getOwn)
   nitropack: 2.x.x
   nuxi: 3.x.x
   vue: 3.5.45
-  vue-router: 5.4.0
-  nuxt: 4.6.4
+  vue-router: 5.6.1
+  nuxt: 4.7.1
   # nuxt-ai-ready@2.3.4 needs ^5.3.15 (resolveI18nDomain); 5.3.14 broke the build
   # nuxtseo-shared: 5.3.16 # removed for @nuxtjs/seo 6.0.1 / nuxt-ai-ready 3.5.0
   # --- security overrides (pnpm audit) ---
@@ -134,3 +142,13 @@ overrides:
 
 patchedDependencies:
   '@capacitor-community/app-icon': patches/@capacitor-community__app-icon.patch
+permissions:
+  '@nuxtjs/seo':
+    skills: true
+  nuxt-ai-ready:
+    skills: true
+  nuxt-skew-protection:
+    skills: true
+skills:
+  dirs:
+    - .agent/skills

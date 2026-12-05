@@ -8,8 +8,9 @@ const isCluster = config.redisCluster === "true" || !!config.redisClusterNodes;
 let redisClient: Redis | Cluster | null = null;
 
 if (
-  process.env.NODE_ENV === "development" ||
-  process.env.NODE_ENV === "production"
+  !import.meta.prerender &&
+  (process.env.NODE_ENV === "development" ||
+    process.env.NODE_ENV === "production")
 ) {
   try {
     if (isCluster) {

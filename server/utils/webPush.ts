@@ -5,7 +5,7 @@
 // TO run it use:
 // ./node_modules/.bin/web-push generate-vapid-keys [--json]
 // TODO: how to create a custom hashing!
-import webpush from "web-push";
+import * as webpush from "web-push";
 
 export default function createWebPushInstance() {
   const config = useRuntimeConfig();

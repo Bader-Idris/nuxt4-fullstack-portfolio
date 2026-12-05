@@ -3,10 +3,12 @@
 # ─────────────────────────────────────────────
 # Stage 1: Minimal base
 # ─────────────────────────────────────────────
-FROM node:24.20-alpine AS base
+FROM node:26.14-alpine AS base
 WORKDIR /app
-RUN npm install -g npm@11.17.0
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN npm install -g npm@12.2.3
+# 25+ will crash the building proccess
+# RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN npm install -g pnpm@12.26
 
 RUN --mount=type=cache,target=/var/cache/apk \
     ln -s /var/cache/apk /etc/apk/cache && \
@@ -108,7 +110,7 @@ RUN find .output/server/node_modules/@takumi-rs -mindepth 1 -maxdepth 1 -type d 
 # ─────────────────────────────────────────────
 # Stage 4: Lean production runner
 # ─────────────────────────────────────────────
-FROM node:24.20-alpine AS runner
+FROM node:26.14-alpine AS runner
 WORKDIR /app
 RUN apk add --no-cache vips dumb-init
 COPY --from=builder /app/.output ./.output

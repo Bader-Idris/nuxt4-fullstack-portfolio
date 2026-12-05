@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { getMessaging } from "firebase-admin/messaging";
 import sendEmail from "./sendEmail";
 import { User } from "../models/mongo/User";

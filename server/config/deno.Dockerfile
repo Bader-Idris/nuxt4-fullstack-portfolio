@@ -3,9 +3,9 @@
 # ─────────────────────────────────────────────
 # Stage 1: Minimal base
 # ─────────────────────────────────────────────
-FROM node:24.18-alpine AS base
+FROM node:26.14-alpine AS base
 WORKDIR /app
-RUN npm install -g npm@11.17.0
+RUN npm install -g npm@12.2.3
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 RUN --mount=type=cache,target=/var/cache/apk \

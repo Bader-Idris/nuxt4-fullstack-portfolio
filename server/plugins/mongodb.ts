@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
 
 export default defineNitroPlugin(async () => {
+  if (import.meta.prerender) {
+    console.log("⚠️ Skipping MongoDB connection during prerendering");
+    return;
+  }
+
   // ? Used To Skip DB Connecting While Building
   if (
     process.env.NODE_ENV === "development" ||

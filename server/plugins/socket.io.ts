@@ -18,6 +18,11 @@ import type {
 // let Engine: any; // if we want to use dynamic import below, as it differs in bun, but not functional yet with bun 1.3.6
 
 export default defineNitroPlugin(async (nitroApp: NitroApp) => {
+  if (import.meta.prerender) {
+    console.log("⚠️ Skipping Socket.IO plugin during prerendering");
+    return;
+  }
+
   if (
     process.env.NODE_ENV === "development" ||
     process.env.NODE_ENV === "production"

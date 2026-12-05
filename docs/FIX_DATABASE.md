@@ -36,7 +36,7 @@ docker run --rm \
   -v $(pwd)/pnpm-lock.yaml:/app/pnpm-lock.yaml \
   -v $(pwd)/.env:/app/.env \
   -w /app \
-  node:24-alpine \
+  node:26.14-alpine \
   sh -c "npx prisma migrate deploy --schema=./server/prisma/schema.prisma && npx prisma generate --schema=./server/prisma/schema.prisma"
 ```
 
