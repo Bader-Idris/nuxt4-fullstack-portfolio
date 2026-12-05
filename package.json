@@ -7,7 +7,7 @@
   "main": "dist-electron/main/index.js",
   "scripts": {
     "old:prebuild": "bunx prisma migrate deploy && bunx prisma generate --schema ./server/prisma/schema.prisma",
-    "prebuild": "npx prisma generate --schema=./server/prisma/schema.prisma",
+    "prebuild": "pnpm exec prisma generate --schema=./server/prisma/schema.prisma",
     "prisma:test": "bun server/prisma/test-db.ts",
     "prisma:generate": "npx prisma generate --schema=./server/prisma/schema.prisma",
     "prisma:push": "npx prisma db push",
@@ -20,7 +20,7 @@
     "dev": "pnpm prebuild && cross-env IS_DEBUGGING=true nuxt dev",
     "dev:prod": "pnpm prebuild && cross-env NODE_ENV=production IS_DEBUGGING=false nuxt dev --dotenv .env.production",
     "dev:electron": "pnpm prebuild && cross-env NUXT_SSR=false IS_ELECTRON=true NUXT_GZIP=false IS_DEBUGGING=true ELECTRON_ENABLE_LOGGING=true ELECTRON_ENABLE_STACK_DUMPING=true DEBUG=electron:*,vite:electron:*,nuxt-electron:* nuxt dev",
-    "build:electron": "pnpm prebuild && cross-env NODE_OPTIONS=--max-old-space-size=4096 NUXT_SSR=false IS_ELECTRON=true NUXT_GZIP=false nuxi build --prerender --dotenv .env.electron && electron-builder --config=./electronAssets/builder/config.js",
+    "build:electron": "pnpm prebuild && cross-env NODE_OPTIONS=--max-old-space-size=8192 NUXT_SSR=false IS_ELECTRON=true NUXT_GZIP=false nuxi build --prerender --dotenv .env.electron && electron-builder --config=./electronAssets/builder/config.js",
     "build:electron:all": "pnpm prebuild && cross-env NODE_OPTIONS=--max-old-space-size=8192 NUXT_SSR=false IS_ELECTRON=true NUXT_GZIP=false nuxi build --prerender --dotenv .env.electron && electron-builder --config=./electronAssets/builder/config.js -wml",
     "build:electron:win": "pnpm prebuild && cross-env NODE_OPTIONS=--max-old-space-size=4096 NUXT_SSR=false IS_ELECTRON=true NUXT_GZIP=false nuxi build --prerender --dotenv .env.electron && electron-builder --config=./electronAssets/builder/config.js --windows",
     "build:electron:mac": "pnpm prebuild && cross-env NODE_OPTIONS=--max-old-space-size=4096 NUXT_SSR=false IS_ELECTRON=true NUXT_GZIP=false nuxi build --prerender --dotenv .env.electron && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --config=./electronAssets/builder/config.js  --mac",
