@@ -2,6 +2,7 @@
 
 // TODO: check this out https://www.electron.build/configuration.html
 const path = require("path");
+const { spawnSync } = require("child_process");
 // import path, { dirname } from 'path'
 const dotenv = require("dotenv");
 // import * as dotenv from "dotenv";
@@ -40,6 +41,28 @@ function getLocalTimestamp() {
   return `${year}${month}${day}_${hours}_${minutes}`;
 }
 
+// Use plain ASCII only. electron-builder replaces straight apostrophes with
+// typographic quotes (U+2019), and some package stores show that as "??".
+const linuxSynopsis = "Portfolio, real-time chat and WebRTC calls";
+const linuxDescription = [
+  "A full-stack portfolio application by Bader Idris, built with Nuxt 4, Vue 3 and TypeScript, with Electron for desktop and Capacitor for mobile.",
+  "",
+  "Features:",
+  " - Real-time WebRTC audio and video calls with camera switching, call timer and call history",
+  " - Live chat over Socket.IO with Redis streams, presence and typing indicators",
+  " - Secure authentication with JWT, email and password, Google, Facebook and passkeys",
+  " - Interactive 3D demos with Three.js and Rapier physics, plus mini games",
+  " - Rich blog with Tiptap editor, comments, reactions and search",
+  " - Project showcase with filtering, live search and translations in English, Arabic and Spanish",
+  " - Push notifications with Web Push and Firebase, plus PWA and offline support",
+  " - Smooth GSAP motion, sounds, themes and a dashboard for content management",
+  " - Desktop app with system tray, auto-update and native window controls",
+].join("\n");
+const appStreamMetainfo = path.resolve(
+  __dirname,
+  "../linux/portfolio.metainfo.xml",
+);
+
 const windowsTargets = [
   { target: "nsis", arch: "x64" },
   { target: "msi", arch: "x64" }, // Professional MSI installer
@@ -48,8 +71,37 @@ const windowsTargets = [
   { target: "portable", arch: "x64" },
 ];
 
+// Snap target needs a working snapcraft CLI. If the current PATH has no working
+// snapcraft (for example a broken shim in ~/bin), fall back to /snap/bin/snapcraft.
+const ensureWorkingSnapcraft = () => {
+  const isWorking = (bin) => {
+    try {
+      const result = spawnSync(bin, ["--version"], {
+        stdio: "ignore",
+        timeout: 15000,
+      });
+      return result.status === 0;
+    } catch {
+      return false;
+    }
+  };
+  if (isWorking("snapcraft")) return true;
+  if (isWorking("/snap/bin/snapcraft")) {
+    process.env.PATH = `/snap/bin${path.delimiter}${process.env.PATH || ""}`;
+    return true;
+  }
+  return false;
+};
+
+const snapcraftAvailable = ensureWorkingSnapcraft();
+if (!snapcraftAvailable) {
+  console.warn(
+    "--- [Builder] snapcraft not found or not working, skipping the snap target ---",
+  );
+}
+
 const linuxTargets = [
-  // { target: "snap", arch: "x64" }, // full of bugs in electron-builder with snap v9!
+  ...(snapcraftAvailable ? [{ target: "snap", arch: "x64" }] : []),
   { target: "deb", arch: "x64" },
   { target: "rpm", arch: "x64" },
   { target: "AppImage", arch: "x64" },
@@ -108,6 +160,14 @@ const baseConfig = {
     // ".output/public/sounds/**/*",
     // Unpack electronAssets/resources for tray icon / app indicator access
     "electronAssets/resources/**/*",
+  ],
+  // Always copy the tray/app icon to the resources root. Linux tray indicators
+  // need a real file path outside the asar archive.
+  extraResources: [
+    {
+      from: "electronAssets/resources/icon.png",
+      to: "icon.png",
+    },
   ],
   // extends: null,
   compression: "maximum",
@@ -236,18 +296,31 @@ const baseConfig = {
   // },
   linux: {
     executableName: "portfolio", // Allow opening via "portfolio" command in terminal
+    // Use desktopName from package.json for the .desktop file name and
+    // StartupWMClass, so the desktop links running windows to the app icon.
+    syncDesktopName: true,
     executableArgs: ["--no-sandbox", "--disable-setuid-sandbox"], // "--disable-dev-shm-usage" // hides loges, but doesn't solve unabilty to open uncompressed version!
     icon: "electronAssets/resources/icon.png", // Explicitly point to PNG for app indicator support
     category: "Utility",
+    // Keep the desktop entry Comment on one short line.
+    // deb/rpm/snap use the full linuxDescription below.
+    synopsis: linuxSynopsis,
+    description: linuxSynopsis,
     target: linuxTargets,
     maintainer: "Bader Idris <contact@baderidris.com>",
     desktop: {
       entry: {
         Name: "Bader Idris Portfolio",
-        Comment: "Full Stack Developer Portfolio",
+        Comment: linuxSynopsis,
         Categories: "Utility;Development;",
       },
     },
+  },
+  appImage: {
+    // Use gzip instead of xz. The root `compression: "maximum"` made the
+    // AppImage use xz, and FUSE had to decompress xz blocks on demand while
+    // the app loaded. That made the AppImage start very slowly.
+    compression: "gzip",
   },
   deb: {
     maintainer: "Bader Idris <contact@baderidris.com>",
@@ -280,12 +353,17 @@ const baseConfig = {
       "libxrandr2",
     ],
     // https://www.electron.build/electron-builder.interface.deboptions
-    synopsis: "Bader's portfolio application",
-    description:
-      packageJson.description ||
-      "A multi-platform portfolio application built with Nuxt 4, Vue 3, Electron, and Capacitor for mobile.",
+    synopsis: linuxSynopsis,
+    description: linuxDescription,
+    // AppStream metadata gives software stores the app icon, name and
+    // description before the package is installed.
+    fpm: [
+      `${appStreamMetainfo}=/usr/share/metainfo/com.baderidris.www.metainfo.xml`,
+    ],
   },
   rpm: {
+    synopsis: linuxSynopsis,
+    description: linuxDescription,
     depends: [
       "libgtk-3-0",
       "libnotify4",
@@ -313,56 +391,44 @@ const baseConfig = {
   // This structure is also fully forward-compatible with v27.
   // docs: https://www.electron.build/docs/snap
   snapcraft: {
-    // `base` is required by the new snapcraft key.
-    // core22 = Ubuntu 22.04 LTS — stable choice; use core24 (beta) only if you need
-    // Ubuntu 24.04 / Electron 28+ / Wayland first-class support.
-    base: "core22",
-
-    /*
-       # to downgrade snap from v9 to v7:
-       sudo snap refresh snapcraft --channel=7.x/stable
-
-       snapcraft --version   # should show 7.x.x
-
-       # to upgrade:
-       sudo snap refresh snapcraft --channel=latest/stable
-
-       # Verify upgrade:
-       snapcraft --version    # → 9.x.x or latest
-    */
+    // core24 = Ubuntu 24.04 LTS. This is the supported base for snapcraft 8/9.
+    // The legacy core22 path calls the old `snapcraft snap` command, which
+    // snapcraft 9 removed, so it fails on current snapcraft.
+    base: "core24",
 
     // All per-core runtime options live under the matching base sub-key.
     // electron-builder merges this into the generated snapcraft.yaml automatically.
-    core22: {
+    core24: {
       grade: "stable", // "stable" | "devel" — controls Snap Store channel eligibility
       confinement: "strict", // "strict" | "devmode" | "classic"
 
-      // ! REMOVED: `useTemplateApp: true` — it is automatically forced false whenever
-      // stagePackages differs from the built-in defaults, so keeping it true alongside
-      // a custom stagePackages list creates a validation conflict that crashes the build.
-      // electron-builder will use the full snapcraft path (not the pre-built template)
-      // whenever stagePackages is customised, which is correct here.
+      // Build inside a clean Multipass VM. This avoids host problems with
+      // snapcraft 9 (for example: destructive mode refuses to run when
+      // Ubuntu Pro is attached to the host). Install Multipass first:
+      //   sudo snap install multipass
+      useMultipass: true,
+
+      // The gnome extension is off, so list the needed libraries below.
+      extensions: [],
 
       stagePackages: [
         "libnss3",
         "libnspr4",
-        "libatk1.0-0",
-        "libatk-bridge2.0-0",
-        "libcups2",
+        "libatk1.0-0t64",
+        "libatk-bridge2.0-0t64",
+        "libcups2t64",
         "libdrm2",
-        "libgtk-3-0",
+        "libgtk-3-0t64",
         "libnotify4",
         "libxss1",
-        "libasound2",
+        "libasound2t64",
         "libgbm1",
         "libsecret-1-0",
         "libayatana-appindicator3-1",
       ],
 
-      summary: "Bader's portfolio using Nuxt 4 + Vue 3 + Electron + Capacitor",
-      description:
-        packageJson.description ||
-        "A multi-platform portfolio application built with Nuxt 4, Vue 3, Electron, and Capacitor for mobile. Visit [Bader's Portfolio](https://baderidris.com) for more information.",
+      summary: linuxSynopsis,
+      description: linuxDescription,
     },
   },
   files: [

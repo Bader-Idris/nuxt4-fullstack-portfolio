@@ -122,6 +122,11 @@
     "backToExit": "Double click to exit",
     "updateAvailable": "A new version is available!",
     "refresh": "Refresh Now",
+    "update": {
+      "newVersion": "Version {version} is available.",
+      "viewRelease": "View release",
+      "dismiss": "Dismiss"
+    },
     "thank_you": {
       "emailMsg": "Your message has been accepted. You will receive an answer really soon!"
     }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.baderidris.www</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Bader Idris Portfolio</name>
+  <summary>Portfolio with real-time chat, WebRTC calls and 3D demos</summary>
+  <developer>
+    <name>Bader Idris</name>
+  </developer>
+  <description>
+    <p>
+      A full-stack portfolio application by Bader Idris, built with Nuxt 4, Vue 3,
+      TypeScript and Electron for desktop, with Capacitor for mobile.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Real-time WebRTC audio and video calls with camera switching, call timer and call history</li>
+      <li>Live chat over Socket.IO with Redis streams, presence and typing indicators</li>
+      <li>Secure authentication with JWT, email and password, Google, Facebook and passkeys</li>
+      <li>Interactive 3D demos with Three.js and Rapier physics, plus mini games</li>
+      <li>Rich blog with Tiptap editor, comments, reactions and search</li>
+      <li>Project showcase with filtering, live search and translations in English, Arabic and Spanish</li>
+      <li>Push notifications with Web Push and Firebase, plus PWA and offline support</li>
+      <li>Smooth GSAP motion, sounds, themes and a dashboard for content management</li>
+      <li>Desktop app with system tray, auto-update and native window controls</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">portfolio.desktop</launchable>
+  <icon type="stock">portfolio</icon>
+  <url type="homepage">https://baderidris.com</url>
+  <categories>
+    <category>Utility</category>
+    <category>Development</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

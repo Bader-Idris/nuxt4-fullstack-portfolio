@@ -2,7 +2,7 @@
   "name": "nuxt4-fullstack-portfolio",
   "version": "3.5.2",
   "private": true,
-  "description": "nuxt 4 production ready battle tested full stack portfolio with socket.io nginx dockerized pinia storing motions with gsap and capacitor for mobiles and electron for desktops",
+  "description": "Full-stack portfolio by Bader Idris with real-time chat, WebRTC audio and video calls, 3D demos, rich blog, PWA support and a desktop app",
   "author": "Bader Idris <contact@baderidris.com> (http://baderidris.com/)",
   "main": "dist-electron/main/index.js",
   "scripts": {
@@ -228,6 +228,7 @@
   ],
   "packageManager": "pnpm@12.31.0",
   "appId": "com.baderidris.www",
+  "desktopName": "portfolio.desktop",
   "workspaces": [
     "."
   ]

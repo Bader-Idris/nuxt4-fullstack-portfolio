@@ -32,6 +32,7 @@ Una aplicación completa de portafolio full-stack construida con Nuxt 4, que inc
 - [Construcción para producción](#construcción-para-producción)
 - [Aplicación móvil](#aplicación-móvil)
 - [Aplicación Electron](#aplicación-electron)
+- [Notificación de actualización de la aplicación](#notificación-de-actualización-de-la-aplicación)
 - [Despliegue en producción](#despliegue-en-producción)
 - [Servidor de correo](#servidor-de-correo)
 - [Seguridad](#seguridad)
@@ -45,6 +46,17 @@ Antes de comenzar con este proyecto, asegúrese de tener las siguientes herramie
 - [pnpm](https://pnpm.io/) administrador de paquetes (Recomendado)
 - [Bun](https://bun.sh/) entorno de ejecución de JavaScript (Alternativa)
 - [Git](https://git-scm.com/) sistema de control de versiones
+- [Node.js](https://nodejs.org/) **24 o 26** (necesario para `prebuild` y las compilaciones de Electron)
+
+> [!IMPORTANT]  
+> Este proyecto necesita Node.js 24 o 26. Node 18 falla. Si su shell por defecto usa Node 18, ponga Node 24 o 26 primero en `PATH`. Por ejemplo, enlácelo en `~/.local/bin` (normalmente va primero en `PATH`):
+> ```bash
+> mkdir -p ~/.local/bin
+> ln -sf "$(dirname "$(command -v node)")/node" ~/.local/bin/node
+> ln -sf "$(dirname "$(command -v node)")/npm" ~/.local/bin/npm
+> ln -sf "$(dirname "$(command -v node)")/npx" ~/.local/bin/npx
+> node -v   # debe mostrar v24.x o v26.x
+> ```
 
 ### Instalando los requisitos previos
 
@@ -402,21 +414,60 @@ Para crear una compilación de producción para Electron:
    - `pnpm build:electron:linux`: Compilar solo para Linux
    - `pnpm build:electron:dir`: Compilar en un directorio sin empaquetar para pruebas
 
+> [!IMPORTANT]  
+> Use **Node.js 24 o 26**. En Linux, `pnpm build:electron` compila el destino Linux (`build:electron:linux`). Crea archivos AppImage, deb, rpm y snap en `release/<version>/<version>_<fecha>_<hora>_linux_*`.
+
+**Comando de compilación para Linux:**
+
+```bash
+clear; pnpm config list && pnpm install --no-frozen-lockfile; pnpm run build:electron
+```
+
+**Comportamiento en Linux:**
+
+- La aplicación usa X11 por defecto en Linux. En una sesión Wayland, la aplicación se reinicia con el argumento real `--ozone-platform=x11`. Electron 45 inicia el navegador en Wayland si el interruptor se define solo en el código, y eso dejaba la ventana en blanco o ausente. Para usar Wayland, pase `--ozone-platform=wayland` o defina `ELECTRON_OZONE_PLATFORM_HINT=wayland`.
+- La aceleración de GPU sigue activa. La aplicación no fuerza opciones de GPU bloqueadas.
+- El icono de bandeja está activo por defecto también en Linux. Necesita `libayatana-appindicator3` (o `libappindicator3`).
+- Al cerrar la ventana, la aplicación sigue ejecutándose en la bandeja y el usuario recibe una notificación una sola vez. El menú de bandeja tiene una casilla, **Keep running in tray when window closes**. Desactívela para que cerrar la ventana cierre la aplicación. La elección se guarda en `settings.json` en la carpeta de datos de usuario de la aplicación.
 
 ### Instalación en Linux
 
 Para las distribuciones de Linux, se admiten los siguientes formatos:
 
-- **DEB**: El mejor para Ubuntu/Debian. Instalación fluida a través de la GUI o la terminal usando `sudo dpkg -i <archivo>.deb`.
-- **AppImage**: Portátil y funciona en la mayoría de las distribuciones. Asegúrese de que tenga permisos de ejecución:
+- **DEB**: El mejor para Ubuntu/Debian. Instalación fluida a través de la GUI o la terminal usando `sudo apt install ./<archivo>.deb` (instala también las librerías necesarias). El paquete incluye metadatos AppStream, así que las tiendas de software muestran el icono y la descripción antes de instalar.
+- **AppImage**: Portátil y funciona en la mayoría de las distribuciones. La imagen usa compresión gzip, por lo que inicia más rápido que xz con FUSE2. Asegúrese de que tenga permisos de ejecución:
   ```bash
-  chmod +x portfolio.AppImage
-  ./portfolio.AppImage
+  chmod +x nuxt4-fullstack-portfolio_*.AppImage
+  ./nuxt4-fullstack-portfolio_*.AppImage
   ```
-- **Snap**: Estrictamente confinado y seguro. Dado que las compilaciones locales no están firmadas, debe realizar la instalación a través de la terminal:
+- **Snap**: Estrictamente confinado y seguro. El snap usa base `core24` y se compila con `multipass`. Necesita `snapcraft` en la máquina. Si falta `snapcraft`, la compilación omite el destino snap. Dado que las compilaciones locales no están firmadas, debe realizar la instalación a través de la terminal:
   ```bash
-  sudo snap install --dangerous nuxt4-fullstack-portfolio_3.4.0_linux_amd64.snap
+  sudo snap install --dangerous nuxt4-fullstack-portfolio_*.snap
   ```
+- **RPM**: Para Fedora y otras distribuciones RPM:
+  ```bash
+  sudo rpm -i nuxt4-fullstack-portfolio_*.rpm
+  ```
+
+## Notificación de actualización de la aplicación
+
+Las aplicaciones Electron y Capacitor consultan GitHub Releases para ver si hay una versión más reciente. Las compilaciones web omiten esta consulta.
+
+- La aplicación lee la última versión desde `https://api.github.com/repos/<owner>/<repo>/releases/latest` al iniciar y como máximo una vez por hora.
+- El aviso aparece cuando la etiqueta de la versión es mayor que la versión instalada de la aplicación (por ejemplo, etiqueta `v3.5.3` frente a aplicación `3.5.2`).
+- **Ver versión** abre la página de la versión en el navegador predeterminado. El botón de cerrar oculta el aviso para esa etiqueta.
+- Se ignoran las versiones en borrador, las preversiones y las etiquetas que no son semver.
+- La aplicación necesita acceso a internet a `api.github.com`. No se necesita ningún token. El límite de GitHub es de 60 solicitudes por hora por dirección IP. La caché de 1 hora mantiene la aplicación por debajo de ese límite.
+
+### Configuración
+
+- **Etiqueta de la versión:** use `v<mayor>.<menor>.<parche>` (por ejemplo `v3.5.3`). Publique la versión. No la marque como borrador ni como preversión.
+- **Versión de la aplicación:** la versión instalada viene de `package.json` → `version`. Electron la lee con `msgRequestGetVersion`. Capacitor lee `appVersion` en `capacitor.config.js`, que también usa `package.json`. Suba `version` en `package.json` y vuelva a compilar la aplicación antes de publicar la versión. En Capacitor, ejecute `pnpm cap sync` después de cambiar la versión, para que los proyectos Android e iOS reciban la nueva versión.
+- **Repositorio de versiones:** el valor predeterminado es `Bader-Idris/nuxt4-fullstack-portfolio`. Para usar otro repositorio (por ejemplo, en un fork), defina esto en `.env.electron` o `.env.capacitor` (o `.env` para la compilación) antes de compilar:
+  ```bash
+  GITHUB_RELEASE_REPO=owner/repo
+  ```
+- **Sin otra configuración:** Electron usa los manejadores IPC existentes `msgRequestGetVersion` y `msgOpenExternalLink`. Capacitor usa los plugins `@capacitor/app` y `@capacitor/browser` de `package.json`, sincronizados con `pnpm cap sync`. No se necesita ningún permiso adicional ni cambio en la Política de seguridad de contenido (CSP).
 
 ## Aplicación Electrobun
 

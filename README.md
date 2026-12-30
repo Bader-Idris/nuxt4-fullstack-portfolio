@@ -32,6 +32,7 @@ A comprehensive full-stack portfolio application built with Nuxt 4, featuring re
 - [Building for Production](#building-for-production)
 - [Mobile Application](#mobile-application)
 - [Electron Application](#electron-application)
+- [App Update Notification](#app-update-notification)
 - [Production Deployment](#production-deployment)
 - [Mail Server](#mail-server)
 - [Security](#security)
@@ -45,6 +46,17 @@ Before starting with this project, ensure you have the following tools installed
 - [pnpm](https://pnpm.io/) package manager (Recommended)
 - [Bun](https://bun.sh/) JavaScript runtime (Alternative)
 - [Git](https://git-scm.com/) version control system
+- [Node.js](https://nodejs.org/) **24 or 26** (needed for `prebuild` and Electron builds)
+
+> [!IMPORTANT]  
+> This project needs Node.js 24 or 26. Node 18 fails. If your default shell uses Node 18, put Node 24 or 26 first in `PATH`. For example, link it in `~/.local/bin` (usually earlier in `PATH`):
+> ```bash
+> mkdir -p ~/.local/bin
+> ln -sf "$(dirname "$(command -v node)")/node" ~/.local/bin/node
+> ln -sf "$(dirname "$(command -v node)")/npm" ~/.local/bin/npm
+> ln -sf "$(dirname "$(command -v node)")/npx" ~/.local/bin/npx
+> node -v   # must show v24.x or v26.x
+> ```
 
 ### Installing Prerequisites
 
@@ -401,20 +413,60 @@ To create a production build for Electron:
    - `pnpm build:electron:linux`: Build for Linux only
    - `pnpm build:electron:dir`: Build in an unpackaged directory for testing
 
+> [!IMPORTANT]  
+> Use **Node.js 24 or 26**. On Linux, `pnpm build:electron` builds the Linux target (`build:electron:linux`). It makes AppImage, deb, rpm and snap files in `release/<version>/<version>_<date>_<time>_linux_*`.
+
+**Linux build command:**
+
+```bash
+clear; pnpm config list && pnpm install --no-frozen-lockfile; pnpm run build:electron
+```
+
+**Linux runtime behavior:**
+
+- The app uses X11 by default on Linux. In a Wayland session, the app restarts itself with the real `--ozone-platform=x11` argument. Electron 45 starts the browser on Wayland if the switch is set only in code, and that made the window blank or missing. To use Wayland, pass `--ozone-platform=wayland`, or set `ELECTRON_OZONE_PLATFORM_HINT=wayland`.
+- GPU hardware acceleration stays on. The app does not force blocklisted GPU flags.
+- The tray icon is on by default on Linux too. It needs `libayatana-appindicator3` (or `libappindicator3`).
+- When the window closes, the app keeps running in the tray and the user gets a one-time notification about it. The tray menu has a checkbox, **Keep running in tray when window closes**. Turn it off to make the window close quit the app. The choice is saved in `settings.json` in the app user data folder.
+
 ### Linux Installation
 
 For Linux distributions, the following formats are supported:
 
-- **DEB**: Best for Ubuntu/Debian. Smooth installation via the GUI or terminal using `sudo dpkg -i <file>.deb`.
-- **AppImage**: Portable and works on most distributions. Ensure it has execution permissions:
+- **DEB**: Best for Ubuntu/Debian. Smooth installation via the GUI or terminal using `sudo apt install ./<file>.deb` (it installs the needed libraries too). The package includes AppStream metadata, so software stores show the icon and the description before install.
+- **AppImage**: Portable and works on most distributions. The image uses gzip compression, so it starts faster than xz with FUSE2. Ensure it has execution permissions:
   ```bash
-  chmod +x portfolio.AppImage
-  ./portfolio.AppImage
+  chmod +x nuxt4-fullstack-portfolio_*.AppImage
+  ./nuxt4-fullstack-portfolio_*.AppImage
   ```
-- **Snap**: Strictly confined and secure. Since local builds are unsigned, you must install using the terminal:
+- **Snap**: Strictly confined and secure. The snap uses base `core24` and builds with `multipass`. It needs `snapcraft` on the machine. If `snapcraft` is missing, the build skips the snap target. Since local builds are unsigned, you must install using the terminal:
   ```bash
-  sudo snap install --dangerous nuxt4-fullstack-portfolio_3.4.0_linux_amd64.snap
+  sudo snap install --dangerous nuxt4-fullstack-portfolio_*.snap
   ```
+- **RPM**: For Fedora and other RPM distributions:
+  ```bash
+  sudo rpm -i nuxt4-fullstack-portfolio_*.rpm
+  ```
+
+## App Update Notification
+
+The Electron and Capacitor apps check GitHub Releases for a newer version. Web builds skip this check.
+
+- The app reads the latest release from `https://api.github.com/repos/<owner>/<repo>/releases/latest` on start and again at most once per hour.
+- The banner shows when the release tag is higher than the installed app version (for example, tag `v3.5.3` against app `3.5.2`).
+- **View release** opens the release page in the default browser. The close button hides the banner for that tag.
+- Draft releases, pre-releases, and tags that are not semver are ignored.
+- The app needs internet access to `api.github.com`. No token is needed. The GitHub limit is 60 requests per hour per IP address. The 1 hour cache keeps the app below this limit.
+
+### Configuration
+
+- **Release tag:** use `v<major>.<minor>.<patch>` (for example `v3.5.3`). Publish the release. Do not mark it as a draft or a pre-release.
+- **App version:** the installed version comes from `package.json` → `version`. Electron reads it with `msgRequestGetVersion`. Capacitor reads `appVersion` in `capacitor.config.js`, which also uses `package.json`. Raise the `version` in `package.json` and rebuild the app before you publish the release. For Capacitor, run `pnpm cap sync` after you change the version, so the Android and iOS projects get the new version.
+- **Release repository:** the default is `Bader-Idris/nuxt4-fullstack-portfolio`. To use another repository (for example, in a fork), set this in `.env.electron` or `.env.capacitor` (or `.env` for the build) before the build:
+  ```bash
+  GITHUB_RELEASE_REPO=owner/repo
+  ```
+- **No other setup:** Electron uses the existing `msgRequestGetVersion` and `msgOpenExternalLink` IPC handlers. Capacitor uses the `@capacitor/app` and `@capacitor/browser` plugins from `package.json`, synced with `pnpm cap sync`. No extra permission or Content-Security-Policy change is needed.
 
 ## Electrobun Application
 

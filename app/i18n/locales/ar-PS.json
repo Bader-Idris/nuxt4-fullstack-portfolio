@@ -122,6 +122,11 @@
     "backToExit": "اضغط مرتين للخروج",
     "updateAvailable": "يوجد إصدار جديد متوفر!",
     "refresh": "تحديث الآن",
+    "update": {
+      "newVersion": "الإصدار {version} متوفر.",
+      "viewRelease": "عرض الإصدار",
+      "dismiss": "إغلاق"
+    },
     "thank_you": {
       "emailMsg": "لقد تم استلام الرسالة. سيتم الرد عليك قريبا!"
     }

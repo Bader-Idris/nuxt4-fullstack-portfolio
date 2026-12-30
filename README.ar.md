@@ -32,6 +32,7 @@ Español
 - [البناء للإنتاج](#البناء-للإنتاج)
 - [تطبيق الجوال](#تطبيق-الجوال)
 - [تطبيق Electron (تطبيقات الحاسوب)](#تطبيق-electron)
+- [إشعار تحديث التطبيق](#إشعار-تحديث-التطبيق)
 - [تطبيق Electrobun (تطبيقات الحاسوب الحديثة)](#تطبيق-electrobun)
 - [تشغيل الموقع النهائي](#نشر-الإنتاج)
 - [خادم البريد](#خادم-البريد)
@@ -46,6 +47,17 @@ Español
 - [pnpm](https://pnpm.io/) مدير الحزم (موصى به)
 - [Bun](https://bun.sh/) بيئة تشغيل JavaScript (بديل)
 - [Git](https://git-scm.com/) نظام التحكم في الإصدار
+- [Node.js](https://nodejs.org/) **24 أو 26** (مطلوب لـ `prebuild` وبناء Electron)
+
+> [!IMPORTANT]  
+> هذا المشروع يحتاج Node.js 24 أو 26. Node 18 يفشل. إذا كانت الصدفة الافتراضية تستخدم Node 18، ضع Node 24 أو 26 أولاً في `PATH`. مثلاً، اربطه في `~/.local/bin` (عادة يأتي أولاً في `PATH`):
+> ```bash
+> mkdir -p ~/.local/bin
+> ln -sf "$(dirname "$(command -v node)")/node" ~/.local/bin/node
+> ln -sf "$(dirname "$(command -v node)")/npm" ~/.local/bin/npm
+> ln -sf "$(dirname "$(command -v node)")/npx" ~/.local/bin/npx
+> node -v   # يجب أن يظهر v24.x أو v26.x
+> ```
 
 ### تثبيت المتطلبات
 
@@ -403,20 +415,60 @@ bunx capacitor-assets generate --assetPath "./app/assets" --ios --android
    - `pnpm build:electron:linux`: بناء لـ Linux فقط
    - `pnpm build:electron:dir`: بناء في دليل غير مضغوط للاختبار
 
+> [!IMPORTANT]  
+> استخدم **Node.js 24 أو 26**. على Linux، الأمر `pnpm build:electron` يبني هدف Linux (`build:electron:linux`). ينتج ملفات AppImage وdeb وrpm وsnap في `release/<version>/<version>_<date>_<time>_linux_*`.
+
+**أمر البناء على Linux:**
+
+```bash
+clear; pnpm config list && pnpm install --no-frozen-lockfile; pnpm run build:electron
+```
+
+**سلوك التطبيق على Linux:**
+
+- التطبيق يستخدم X11 افتراضياً على Linux. في جلسة Wayland، يعيد التطبيق تشغيل نفسه بالمعامل الحقيقي `--ozone-platform=x11`. Electron 45 يبدأ المتصفح على Wayland إذا تم تعيين الخيار في الكود فقط، وهذا يجعل النافذة فارغة أو مفقودة. لاستخدام Wayland، مرر `--ozone-platform=wayland` أو اضبط `ELECTRON_OZONE_PLATFORM_HINT=wayland`.
+- تسريع GPU يبقى مفعّلاً. التطبيق لا يفرض خيارات GPU المحظورة.
+- أيقونة الصينية (tray) مفعّلة افتراضياً على Linux أيضاً. تحتاج `libayatana-appindicator3` (أو `libappindicator3`).
+- عند إغلاق النافذة، يبقى التطبيق يعمل في الصينية ويظهر للمستخدم إشعار مرة واحدة بذلك. تحتوي قائمة الصينية على خيار، **Keep running in tray when window closes**. أوقفه ليغلق التطبيق عند إغلاق النافذة. يتم حفظ الاختيار في `settings.json` داخل مجلد بيانات المستخدم للتطبيق.
+
 ### التثبيت على Linux
 
 بالنسبة لتوزيعات Linux، يتم دعم التنسيقات التالية:
 
-- **DEB**: الأفضل لـ Ubuntu/Debian. تثبيت سلس عبر الواجهة الرسومية أو الطرفية (Terminal) باستخدام `sudo dpkg -i <file>.deb`.
-- **AppImage**: محمول ويعمل على معظم التوزيعات. تأكد من منحه صلاحيات التنفيذ:
+- **DEB**: الأفضل لـ Ubuntu/Debian. تثبيت سلس عبر الواجهة الرسومية أو الطرفية (Terminal) باستخدام `sudo apt install ./<file>.deb` (يثبّت المكتبات المطلوبة أيضاً). الحزمة تتضمن بيانات AppStream، لذا تعرض متاجر البرامج الأيقونة والوصف قبل التثبيت.
+- **AppImage**: محمول ويعمل على معظم التوزيعات. الصورة تستخدم ضغط gzip، لذا تبدأ أسرع من xz مع FUSE2. تأكد من منحه صلاحيات التنفيذ:
   ```bash
-  chmod +x portfolio.AppImage
-  ./portfolio.AppImage
+  chmod +x nuxt4-fullstack-portfolio_*.AppImage
+  ./nuxt4-fullstack-portfolio_*.AppImage
   ```
-- **Snap**: محدود بشكل صارم وآمن. نظرًا لأن البناء المحلي غير موقع، يجب عليك التثبيت باستخدام الطرفية (Terminal):
+- **Snap**: محدود بشكل صارم وآمن. الحزمة تستخدم الأساس `core24` وتُبنى عبر `multipass`. تحتاج `snapcraft` على الجهاز. إذا لم يوجد `snapcraft`، يتخطى البناء هدف snap. نظرًا لأن البناء المحلي غير موقع، يجب عليك التثبيت باستخدام الطرفية (Terminal):
   ```bash
-  sudo snap install --dangerous nuxt4-fullstack-portfolio_3.4.0_linux_amd64.snap
+  sudo snap install --dangerous nuxt4-fullstack-portfolio_*.snap
   ```
+- **RPM**: لتوزيعات Fedora وغيرها من توزيعات RPM:
+  ```bash
+  sudo rpm -i nuxt4-fullstack-portfolio_*.rpm
+  ```
+
+## إشعار تحديث التطبيق
+
+تتحقق تطبيقات Electron وCapacitor من GitHub Releases لمعرفة وجود إصدار أحدث. تتخطى نسخ الويب هذا الفحص.
+
+- يقرأ التطبيق أحدث إصدار من `https://api.github.com/repos/<owner>/<repo>/releases/latest` عند البدء ومرة واحدة كحد أقصى كل ساعة.
+- يظهر الشريط عندما تكون علامة الإصدار أعلى من إصدار التطبيق المثبت (مثلاً العلامة `v3.5.3` مقابل التطبيق `3.5.2`).
+- زر **عرض الإصدار** يفتح صفحة الإصدار في المتصفح الافتراضي. زر الإغلاق يخفي الشريط لهذه العلامة.
+- يتم تجاهل الإصدارات المسودة والإصدارات الأولية والعلامات غير المتوافقة مع semver.
+- يحتاج التطبيق إلى اتصال بالإنترنت بـ `api.github.com`. لا حاجة إلى رمز (token). حد GitHub هو 60 طلباً في الساعة لكل عنوان IP. الذاكرة المؤقتة لمدة ساعة تُبقي التطبيق تحت هذا الحد.
+
+### التكوين
+
+- **علامة الإصدار:** استخدم `v<رئيسي>.<ثانوي>.<تصحيحي>` (مثلاً `v3.5.3`). انشر الإصدار. لا تجعله مسودة أو إصداراً أولياً.
+- **إصدار التطبيق:** الإصدار المثبت يأتي من `package.json` → `version`. يقرأه Electron عبر `msgRequestGetVersion`. يقرأه Capacitor من `appVersion` في `capacitor.config.js`، والذي يستخدم `package.json` أيضاً. ارفع `version` في `package.json` وأعد بناء التطبيق قبل نشر الإصدار. في Capacitor، شغّل `pnpm cap sync` بعد تغيير الإصدار، لتحصل مشاريع Android وiOS على الإصدار الجديد.
+- **مستودع الإصدارات:** الافتراضي هو `Bader-Idris/nuxt4-fullstack-portfolio`. لاستخدام مستودع آخر (مثلاً في fork)، اضبط هذا في `.env.electron` أو `.env.capacitor` (أو `.env` للبناء) قبل البناء:
+  ```bash
+  GITHUB_RELEASE_REPO=owner/repo
+  ```
+- **لا إعداد آخر:** يستخدم Electron معالجي IPC الحاليين `msgRequestGetVersion` و`msgOpenExternalLink`. يستخدم Capacitor إضافتي `@capacitor/app` و`@capacitor/browser` من `package.json`، بعد مزامنتهما بـ `pnpm cap sync`. لا حاجة إلى صلاحية إضافية أو تغيير في سياسة أمان المحتوى (CSP).
 
 ## تطبيق Electrobun
 

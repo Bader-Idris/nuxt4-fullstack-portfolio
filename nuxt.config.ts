@@ -1173,6 +1173,10 @@ export default defineNuxtConfig({
       originUrl: (isElectron || isCapacitor) ? (siteUrl || "http://localhost:3000") : siteUrl,
       socketUrl: process.env.SOCKET_URL || "ws://localhost:3000",
       isCapacitor: process.env.IS_CAPACITOR === "true",
+      // GitHub repo (owner/repo) used by the in-app update notification
+      releaseRepo:
+        process.env.GITHUB_RELEASE_REPO ||
+        "Bader-Idris/nuxt4-fullstack-portfolio",
       // for web-push pkg
       vapidPublicKey: process.env.VAPID_PUBLIC_KEY,
       googleClientId: process.env.GOOGLE_CLIENT_ID,

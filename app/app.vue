@@ -29,6 +29,7 @@
         <component :is="Component" v-else :key="$route.fullPath" />
       </NuxtPage>
     </NuxtLayout>
+    <UpdateNotification />
     
     <section class="seo-content" style="display: none; visibility: hidden;">
       <h1>Bader Idris Portfolio</h1>

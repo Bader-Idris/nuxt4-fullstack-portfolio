@@ -5,6 +5,7 @@ import {
   Menu,
   Tray,
   session,
+  Notification,
 } from "electron";
 import path from "node:path";
 import { URL } from "node:url";
@@ -12,10 +13,47 @@ import fs from "node:fs";
 import Constants, { MAIN_DIST } from "./utils/Constants";
 import { initializeIPCs } from "./IPCs";
 import menuTemplate from "./utils/menu-template";
+import { getSettings, saveSettings } from "./utils/settings";
 
 let tray: Tray | null = null;
+let trayIconPath: string | null = null;
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
+
+// Tell the user once, after the first close-to-tray, that the app still runs.
+const showTrayHintOnce = (iconPath: string | null): void => {
+  const settings = getSettings();
+  if (settings.trayHintShown) {
+    return;
+  }
+  settings.trayHintShown = true;
+  saveSettings(settings);
+
+  try {
+    if (!Notification.isSupported()) {
+      return;
+    }
+    new Notification({
+      title: Constants.APP_NAME,
+      body: 'The app is still running in the tray. Click the tray icon to open it again. Use "Exit" in the tray menu to close the app, or turn off "Keep running in tray" there.',
+      icon: iconPath || undefined,
+    }).show();
+  } catch (error) {
+    console.error("[Electron Main] Failed to show tray notification:", error);
+  }
+};
+
+// Make sure tray "hide to tray" does not block a real quit (menu, OS, updater)
+app.on("before-quit", () => {
+  isQuitting = true;
+});
+
+app.on("will-quit", () => {
+  if (tray && !tray.isDestroyed()) {
+    tray.destroy();
+    tray = null;
+  }
+});
 
 const exitApp = (mw: BrowserWindow): void => {
   isQuitting = true;
@@ -68,9 +106,10 @@ const createMainWindow = async (): Promise<BrowserWindow> => {
   }
 
   mainWindow.on("close", (event: any): void => {
-    if (tray && !isQuitting) {
+    if (tray && !isQuitting && getSettings().minimizeToTray) {
       event.preventDefault();
       mainWindow?.hide();
+      showTrayHintOnce(trayIconPath);
     }
   });
 
@@ -225,10 +264,8 @@ const createMainWindow = async (): Promise<BrowserWindow> => {
     await mainWindow.loadFile(Constants.APP_INDEX_URL_PROD);
   }
 
-  // Only create tray on supported OSes (excluding Linux as requested)
-  if (process.platform !== "linux") {
-    createTray();
-  }
+  // Create the tray on all platforms (Windows, macOS and Linux)
+  createTray();
 
   return mainWindow;
 };
@@ -277,55 +314,89 @@ const createErrorWindow = async (
   return errorWindow;
 };
 
+const showMainWindow = (): void => {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createMainWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) {
+    mainWindow.restore();
+  }
+  mainWindow.show();
+  mainWindow.focus();
+};
+
 const createTray = () => {
+  if (tray && !tray.isDestroyed()) {
+    return;
+  }
+
   const resourcesBase =
     process.resourcesPath ||
     path.join(path.dirname(app.getAppPath()), "resources");
   const unpackedBase = path.join(resourcesBase, "app.asar.unpacked");
 
-  const iconPath = Constants.IS_DEV_ENV
-    ? path.join(
-        process.env.APP_ROOT!,
-        "electronAssets",
-        "resources",
-        "icon.png",
-      )
-    : path.join(unpackedBase, "electronAssets", "resources", "icon.png");
+  const iconCandidates = Constants.IS_DEV_ENV
+    ? [
+        path.join(
+          process.env.APP_ROOT!,
+          "electronAssets",
+          "resources",
+          "icon.png",
+        ),
+      ]
+    : [
+        // Unpacked copy (asarUnpack)
+        path.join(
+          unpackedBase,
+          "electronAssets",
+          "resources",
+          "icon.png",
+        ),
+        // extraResources copy (config.js)
+        path.join(resourcesBase, "icon.png"),
+        // Inside asar / app root
+        path.join(
+          app.getAppPath(),
+          "electronAssets",
+          "resources",
+          "icon.png",
+        ),
+        path.join(resourcesBase, "resources", "icon.png"),
+      ];
 
-  console.log("[Electron Tray] Icon path:", iconPath);
+  const iconPath = iconCandidates.find((p) => {
+    try {
+      return fs.existsSync(p);
+    } catch {
+      return false;
+    }
+  });
 
-  if (!fs.existsSync(iconPath)) {
-    console.warn("[Electron Tray] Icon not found at:", iconPath);
-    // Try some fallbacks
-    const possiblePaths = [
-      path.join(app.getAppPath(), "electronAssets/resources/icon.png"),
-      path.join(process.resourcesPath, "icon.png"),
-    ];
-    let found = false;
-    for (const p of possiblePaths) {
-      if (fs.existsSync(p)) {
-        tray = new Tray(p);
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      console.error("[Electron Tray] No tray icon found");
-      return;
-    }
-  } else {
+  console.log("[Electron Tray] Icon path:", iconPath ?? "(none found)");
+  trayIconPath = iconPath ?? null;
+
+  if (!iconPath) {
+    console.error(
+      "[Electron Tray] No tray icon found. Checked:",
+      iconCandidates,
+    );
+    return;
+  }
+
+  try {
     tray = new Tray(iconPath);
+  } catch (error) {
+    console.error("[Electron Tray] Failed to create tray:", error);
+    tray = null;
+    return;
   }
 
   const contextMenu = Menu.buildFromTemplate([
     {
       label: "Open",
       click: () => {
-        if (mainWindow) {
-          mainWindow.show();
-        } else {
-          createMainWindow();
-        }
+        showMainWindow();
       },
     },
     {
@@ -342,6 +413,17 @@ const createTray = () => {
     },
     { type: "separator" },
     {
+      label: "Keep running in tray when window closes",
+      type: "checkbox",
+      checked: getSettings().minimizeToTray,
+      click: (menuItem) => {
+        const settings = getSettings();
+        settings.minimizeToTray = menuItem.checked;
+        saveSettings(settings);
+      },
+    },
+    { type: "separator" },
+    {
       label: "Exit",
       click: () => {
         isQuitting = true;
@@ -354,19 +436,30 @@ const createTray = () => {
     },
   ]);
 
-  if (tray) {
+  try {
     tray.setToolTip(Constants.APP_NAME);
     tray.setContextMenu(contextMenu);
 
-    tray.on("click", () => {
-      if (mainWindow) {
-        if (mainWindow.isVisible()) {
-          mainWindow.hide();
+    // Linux app indicators only support the context menu, not click events
+    if (process.platform !== "linux") {
+      tray.on("click", () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          if (mainWindow.isVisible()) {
+            mainWindow.hide();
+          } else {
+            showMainWindow();
+          }
         } else {
-          mainWindow.show();
+          showMainWindow();
         }
-      }
+      });
+    }
+
+    tray.on("double-click", () => {
+      showMainWindow();
     });
+  } catch (error) {
+    console.error("[Electron Tray] Failed to attach tray menu/events:", error);
   }
 };
 
