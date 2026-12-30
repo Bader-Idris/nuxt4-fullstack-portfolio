@@ -101,6 +101,77 @@ Output will be in: `release/3.3.1/`
 ls -la /home/bader/Desktop/portfolio/electronAssets/builder/envs/Cert.pfx
 ```
 
+### Error: `SignTool Error: No certificates were found that met all the given criteria`
+
+This error comes from `signtool.exe` during `build:electron` / `build:electron:win`. The log shows:
+
+```
+After EKU filter, 1 certs were left.
+After expiry filter, 0 certs were left.
+After Private Key filter, 0 certs were left.
+```
+
+**Cause:** the self-signed certificate in `electronAssets/builder/envs/Cert.pfx` has expired. The build code is fine. The signing step fails and the whole build stops.
+
+**Check the certificate dates:**
+
+```bash
+openssl pkcs12 -in electronAssets/builder/envs/Cert.pfx -passin pass:"$WIN_CSC_KEY_PASSWORD" -nokeys -clcerts | openssl x509 -noout -subject -issuer -dates
+```
+
+**Fix A (recommended for testing): make a new self-signed certificate**
+
+Keep the same password from `electronAssets/builder/envs/.env` (`WIN_CSC_KEY_PASSWORD`). The old `.env` values keep working. Do not print the password.
+
+```bash
+CERT_DIR="electronAssets/builder/envs"
+# 1. Read the password from .env (no quotes, no 'export')
+WIN_CSC_KEY_PASSWORD=$(grep -E '^[[:space:]]*(export[[:space:]]+)?WIN_CSC_KEY_PASSWORD=' "$CERT_DIR/.env" \
+  | tail -1 | tr -d '\r' | sed -E 's/^[[:space:]]*(export[[:space:]]+)?WIN_CSC_KEY_PASSWORD=//; s/^"//; s/"$//')
+export WIN_CSC_KEY_PASSWORD
+
+# 2. Keep a backup of the expired certificate
+cp "$CERT_DIR/Cert.pfx" "$CERT_DIR/Cert.expired.pfx"
+
+# 3. Make a new key and certificate (here: valid for 10 years)
+mkdir -p .cert-tmp
+MSYS2_ARG_CONV_EXCL='*' openssl req -x509 -newkey rsa:4096 -nodes \
+  -keyout .cert-tmp/key.pem -out .cert-tmp/cert.pem -days 3650 \
+  -subj "/CN=Bader Idris" \
+  -addext "basicConstraints=CA:FALSE" \
+  -addext "keyUsage=critical,digitalSignature" \
+  -addext "extendedKeyUsage=codeSigning"
+
+# 4. Write the new Cert.pfx with the same password
+MSYS2_ARG_CONV_EXCL='*' openssl pkcs12 -export -out "$CERT_DIR/Cert.pfx" \
+  -inkey .cert-tmp/key.pem -in .cert-tmp/cert.pem -passout env:WIN_CSC_KEY_PASSWORD
+rm -rf .cert-tmp
+```
+
+Notes:
+
+- On Windows Git Bash, use the `MSYS2_ARG_CONV_EXCL='*'` prefix. Without it, Git Bash changes `/CN=...` into a Windows path and `openssl` fails.
+- Write temp files to a folder inside the project, not `/tmp`. Windows `openssl` cannot open `/tmp/...` paths.
+- The code signing extension (`extendedKeyUsage=codeSigning`) is required. Without it, `signtool` skips the certificate.
+
+**Fix B: build without signing (test only)**
+
+Rename `Cert.pfx`, make sure `WIN_CSC_LINK` is not set, then build again. `config.js` skips signing when no certificate file exists. The installers get no signature.
+
+**After the fix:**
+
+1. Run the build again: `DOMAIN_NAME=http://localhost:5000 SOCKET_URL=ws://localhost:5000 pnpm run build:electron`
+2. Check the files in `release/<version>/` (installer `.exe`, `.msi`, `win-unpacked/*.exe`):
+
+```powershell
+Get-ChildItem "release\3.5.2\*.exe","release\3.5.2\*.msi","release\3.5.2\win-unpacked\*.exe" |
+  ForEach-Object { $s = Get-AuthenticodeSignature $_.FullName; "{0} | {1} | {2}" -f $_.Name, $s.Status, $s.SignerCertificate.Subject }
+```
+
+A self-signed certificate shows status `UnknownError` or `NotTrusted`. This is normal. The signature exists, but Windows does not trust the issuer. Users still see the "Unknown Publisher" warning.
+
+**Prevention:** a self-signed certificate is valid for a limited time. Add a note in your calendar before it expires. Or buy a code signing certificate from a trusted CA (see below).
+
 ---
 
 ## 🚀 Quick Commands Reference
@@ -231,5 +302,5 @@ Then update `.env` with the new password.
 
 ---
 
-**Last Updated:** 2026-03-31
+**Last Updated:** 2026-12-30
 **Tested On:** Ubuntu 24.04, Electron Builder 26.8.1

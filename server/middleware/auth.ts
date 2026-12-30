@@ -24,9 +24,16 @@ export default defineEventHandler(async (event) => {
   const managementRoutes = ["/blog/create", "/blog/edit"];
   const apiManagementPrefix = "/api/v1/blog";
 
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    path.startsWith(route),
-  );
+  // The contact form sends messages without login. POST to received_emails
+  // stays public; GET (admin inbox) stays protected.
+  const isPublicContactPost =
+    method === "POST" &&
+    (path === "/api/v1/received_emails" ||
+      path.startsWith("/api/v1/received_emails?"));
+
+  const isProtectedRoute =
+    !isPublicContactPost &&
+    protectedRoutes.some((route) => path.startsWith(route));
 
   // We only protect the API blog routes if it's NOT a GET request
   // AND NOT a comment POST request (which is allowed for authenticated users)
