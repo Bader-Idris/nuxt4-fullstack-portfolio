@@ -42,7 +42,8 @@
 <script setup lang="ts">
 import { Capacitor } from "@capacitor/core";
 import type { URLOpenListenerEvent } from "@capacitor/app";
-import { useColorMode } from "@vueuse/core";
+// Theme switching disabled until light theme is finished (prevents adding .light class to <html>)
+// import { useColorMode } from "@vueuse/core";
 import { useSound } from "@/composables/useSound";
 
 const { t } = useI18n({ useScope: "global" });
@@ -179,7 +180,8 @@ const isFirstLoad = ref(true);
 const isOffline = ref(false);
 let backupSplashTimeout: any = null;
 
-useColorMode();
+// Disabled until light theme is finished so @vueuse/core does not inject class="light" on <html>
+// useColorMode();
 
 // --- Lifecycle & Initialization Flow ---
 

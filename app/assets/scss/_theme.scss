@@ -9,6 +9,8 @@ $popupBubbleTextColor: $popupMainColor;
 $popupBubbleBackgroundColor: #fff;
 $popupMainBackgroundColor: rgba(245, 245, 245, 0.9);
 
+// Default to dark theme on :root while theme switching is disabled
+:root,
 html.dark {
   color-scheme: dark;
   // Dark Theme overrides
