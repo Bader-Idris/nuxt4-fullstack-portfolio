@@ -42,6 +42,7 @@ cp .env.capacitor.example .env.capacitor
 | `SOCKET_URL` | عنوان WebSocket الخاص بـ Socket.IO |
 | `SESSION_SECRET` | سر توقيع الجلسات |
 | `JWT_SECRET` | سر توقيع رموز JWT |
+| `NUXT_APP_SECRET` | سر توقيع روابط صور OG (32 حرفاً على الأقل). أنشئه بالأمر `npx nuxt-og-image generate-secret` |
 
 ### قواعد البيانات والتخزين المؤقت
 

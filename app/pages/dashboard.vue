@@ -248,7 +248,7 @@ if (import.meta.server) {
     ogTitle: t("dashboard.title"),
     description: t("dashboard.description"),
     ogDescription: t("dashboard.description"),
-    ogUrl: `${config.public.siteUrl}${fullPathWithLocale.value}`,
+    ogUrl: `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${fullPathWithLocale.value}`,
   });
 
   defineOgImage("Default.takumi", {

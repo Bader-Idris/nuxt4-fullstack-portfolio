@@ -40,6 +40,7 @@ docker compose -f compose.ssl.yaml --env-file .env.production up -d
 | `REDIS_PASSWORD` | Contraseña de Redis |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Cuenta de PostgreSQL |
 | `SESSION_SECRET`, `JWT_SECRET` | Secretos de firma |
+| `NUXT_APP_SECRET` | Secreto para firmar las URLs de las imágenes OG (al menos 32 caracteres). Sin él, las imágenes OG devuelven 500. Genérelo con `npx nuxt-og-image generate-secret` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Inicio de sesión con Google |
 | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Inicio de sesión con Facebook |
 | `SENDGRID_API_KEY` | Clave de SendGrid |

@@ -533,6 +533,7 @@ cp .env.ssl.example .env.production
 | `REDIS_PASSWORD` | Contraseña de autenticación de Redis |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Credenciales de PostgreSQL |
 | `SESSION_SECRET` / `JWT_SECRET` | Secretos de sesión y firma JWT |
+| `NUXT_APP_SECRET` | Secreto para firmar las URLs de las imágenes OG (al menos 32 caracteres). Genérelo con `npx nuxt-og-image generate-secret` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Credenciales OAuth de Google |
 | `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` | Credenciales OAuth de Facebook |
 | `SENDGRID_API_KEY` | Clave API de SendGrid para correos transaccionales |

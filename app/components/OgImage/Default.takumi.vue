@@ -12,6 +12,10 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  path: {
+    type: String,
+    default: ''
+  },
   language: {
     type: String,
     default: 'en'
@@ -44,6 +48,7 @@ const displayHost = computed(() => {
 });
 
 const displayPath = computed(() => {
+  if (props.path) return props.path;
   if (props.slug) return `/blog/${props.slug}`;
   return '';
 });

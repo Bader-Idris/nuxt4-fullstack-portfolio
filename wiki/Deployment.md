@@ -40,6 +40,7 @@ docker compose -f compose.ssl.yaml --env-file .env.production up -d
 | `REDIS_PASSWORD` | Redis password |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | PostgreSQL account |
 | `SESSION_SECRET`, `JWT_SECRET` | Signing secrets |
+| `NUXT_APP_SECRET` | Secret for OG image URL signing (at least 32 characters). Without it, OG images return 500. Generate it with `npx nuxt-og-image generate-secret` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google login |
 | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Facebook login |
 | `SENDGRID_API_KEY` | SendGrid key |

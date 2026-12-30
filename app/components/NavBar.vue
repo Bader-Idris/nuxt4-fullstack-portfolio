@@ -252,6 +252,11 @@ header {
     align-content: center;
     padding: 0 20px;
 
+    html[lang="ar-PS"] &,
+    html[lang="ar"] & {
+      line-height: normal;
+    }
+
     & > .name {
       position: relative;
       padding: 15px 0;

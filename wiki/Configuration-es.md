@@ -40,6 +40,7 @@ cp .env.capacitor.example .env.capacitor
 | `SOCKET_URL` | URL WebSocket de Socket.IO |
 | `SESSION_SECRET` | Secreto para firmar sesiones |
 | `JWT_SECRET` | Secreto para firmar tokens JWT |
+| `NUXT_APP_SECRET` | Secreto para firmar las URLs de las imágenes OG (al menos 32 caracteres). Genérelo con `npx nuxt-og-image generate-secret` |
 
 ### Bases de datos y caché
 

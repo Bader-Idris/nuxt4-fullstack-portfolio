@@ -263,14 +263,12 @@ const displayContactInfo = computed(() => {
 });
 
 if (import.meta.server) {
-  const origin = config.public.siteUrl || config.public.originUrl || "";
-  const prefix = (origin && !origin.startsWith("http") ? "https://" : "");
   useSeoMeta({
     title: t("about.title"),
     description: t("about.description"),
     ogTitle: t("about.title"),
     ogDescription: t("about.description"),
-    ogUrl: `${prefix}${origin}${fullPathWithLocale.value}`,
+    ogUrl: `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${fullPathWithLocale.value}`,
   });
 
   defineOgImage("Default.takumi", {

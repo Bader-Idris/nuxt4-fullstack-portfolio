@@ -92,22 +92,16 @@ const profileImage = useState("profileImage", () => imageBasePath);
 const localePath = useLocalePath();
 const fullPathWithLocale = localePath(route.path);
 
-const absoluteProfileImage = computed(() => {
-  const origin = config.public.originUrl || config.public.siteUrl || "";
-  const prefix = (origin && !origin.startsWith("http") ? "https://" : "");
-  return origin ? `${prefix}${origin}${profileImage.value}` : profileImage.value;
-});
+const absoluteProfileImage = computed(
+  () => `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${profileImage.value}`,
+);
 
 useSeoMeta({
   title: () => `${t("about.personal.title")} | Bio`,
   description: () => t("about.personal.description"),
   ogTitle: () => t("about.personal.title"),
   ogDescription: () => t("about.personal.description"),
-  ogUrl: () => {
-    const origin = config.public.originUrl || config.public.siteUrl || "";
-    const prefix = (origin && !origin.startsWith("http") ? "https://" : "");
-    return `${prefix}${origin}${fullPathWithLocale}`;
-  },
+  ogUrl: () => `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${fullPathWithLocale}`,
   ogImage: () => absoluteProfileImage.value,
   twitterCard: "summary_large_image",
   twitterTitle: () => t("about.personal.title"),
@@ -416,7 +410,7 @@ onBeforeMount(() => {
   color: #d4d4d4 !important;
   padding: 1.5rem !important;
   border-radius: 12px !important;
-  font-family: "Fira Code", "IBM Plex Sans Arabic", "Cascadia Code", "Consolas", monospace !important;
+  font-family: "Fira Code", "IBM Plex Sans Arabic", "Fira Code Local", "IBM Plex Sans Arabic Local", "Cascadia Code", "Consolas", monospace !important;
   line-height: 1.6 !important;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);

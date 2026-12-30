@@ -42,6 +42,7 @@ docker compose -f compose.ssl.yaml --env-file .env.production up -d
 | `REDIS_PASSWORD` | كلمة مرور Redis |
 | `POSTGRES_USER` و`POSTGRES_PASSWORD` و`POSTGRES_DB` | حساب PostgreSQL |
 | `SESSION_SECRET` و`JWT_SECRET` | أسرار التوقيع |
+| `NUXT_APP_SECRET` | سر توقيع روابط صور OG (32 حرفاً على الأقل). بدونه تعيد صور OG الخطأ 500. أنشئه بالأمر `npx nuxt-og-image generate-secret` |
 | `GOOGLE_CLIENT_ID` و`GOOGLE_CLIENT_SECRET` | تسجيل الدخول عبر Google |
 | `FACEBOOK_APP_ID` و`FACEBOOK_APP_SECRET` | تسجيل الدخول عبر Facebook |
 | `SENDGRID_API_KEY` | مفتاح SendGrid |

@@ -135,7 +135,13 @@ const localePath = useLocalePath();
 
 const isRtl = computed(() => locale.value === "ar");
 
+const project = computed(() => {
+  const slug = route.params.id as string;
+  return elzeroProjectsList.find((p) => p.slug === slug);
+});
+
 // AI & SEO: Throw a proper 404 error if the project is not found.
+// Must run after `project` is declared to avoid a server-side ReferenceError.
 watchEffect(() => {
   if (!project.value) {
     showError({
@@ -144,11 +150,6 @@ watchEffect(() => {
       fatal: true,
     });
   }
-});
-
-const project = computed(() => {
-  const slug = route.params.id as string;
-  return elzeroProjectsList.find((p) => p.slug === slug);
 });
 
 // Tab Management
@@ -217,23 +218,49 @@ const iframeSrc = computed(() => {
 });
 
 // SEO
+const config = useRuntimeConfig();
+const siteBaseUrl = computed(() =>
+  resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl),
+);
+const seoTitle = computed(() =>
+  project.value
+    ? (project.value.title[locale.value] || project.value.title.en) + " | Elzero 50"
+    : "Project Not Found",
+);
+const seoDescription = computed(() =>
+  project.value ? project.value.desc[locale.value] || project.value.desc.en : "",
+);
+const localizedPath = computed(() =>
+  localePath(
+    `/projects/elzero-50-projects/${project.value?.slug || (route.params.id as string)}`,
+  ),
+);
+const canonicalUrl = computed(() => `${siteBaseUrl.value}${localizedPath.value}`);
+
 useSeoMeta({
-  title: () =>
-    project.value
-      ? (project.value.title[locale.value] || project.value.title.en) +
-        " | Elzero 50"
-      : "Project Not Found",
-  description: () =>
-    project.value
-      ? project.value.desc[locale.value] || project.value.desc.en
-      : "",
+  title: () => seoTitle.value,
+  ogTitle: () => seoTitle.value,
+  description: () => seoDescription.value,
+  ogDescription: () => seoDescription.value,
+  ogType: "article",
+  ogUrl: () => canonicalUrl.value,
+  twitterCard: "summary_large_image",
+  twitterTitle: () => seoTitle.value,
+  twitterDescription: () => seoDescription.value,
 });
 
 if (import.meta.server) {
+  defineOgImage("Default.takumi", {
+    title: seoTitle.value,
+    description: seoDescription.value,
+    language: locale.value,
+    path: localizedPath.value,
+  });
+
   useSchemaOrg([
     defineWebPage({
-      name: project.value ? (project.value.title[locale.value] || project.value.title.en) + " | Elzero 50" : "Project Not Found",
-      description: project.value ? (project.value.desc[locale.value] || project.value.desc.en) : "",
+      name: seoTitle.value,
+      description: seoDescription.value,
     })
   ]);
 }

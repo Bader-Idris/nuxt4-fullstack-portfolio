@@ -115,7 +115,7 @@ useSeoMeta({
   description: t("projects.description"),
   ogTitle: t("projects.title"),
   ogDescription: t("projects.description"),
-  ogUrl: `${useRuntimeConfig().public.originUrl}${fullPathWithLocale}`,
+  ogUrl: `${resolveSiteBaseUrl(useRuntimeConfig().public.siteUrl, useRuntimeConfig().public.originUrl)}${fullPathWithLocale}`,
   ogImage: optimizedProjectsThumbnail,
   ogImageWidth: 1200,
   ogImageHeight: 630,

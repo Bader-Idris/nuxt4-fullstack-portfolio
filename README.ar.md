@@ -516,6 +516,7 @@ cp .env.ssl.example .env.production
 | `REDIS_PASSWORD` | كلمة مرور مصادقة Redis |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | بيانات اعتماد PostgreSQL |
 | `SESSION_SECRET` / `JWT_SECRET` | أسرار توقيع الجلسة و JWT |
+| `NUXT_APP_SECRET` | سر توقيع روابط صور OG (32 حرفاً على الأقل). أنشئه بالأمر `npx nuxt-og-image generate-secret` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | بيانات اعتماد OAuth لـ Google |
 | `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` | بيانات اعتماد OAuth لـ Facebook |
 | `SENDGRID_API_KEY` | مفتاح API لـ SendGrid لإرسال الرسائل |

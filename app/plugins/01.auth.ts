@@ -13,6 +13,16 @@ export default defineNuxtPlugin(async (_nuxtApp) => {
     return;
   }
 
+  // Public routes do not need the session check on startup.
+  // Home routes: "/" (en), "/ar" and "/es" (localized prefixes).
+  const publicRoutes = ["/", "/ar", "/es"];
+  const currentPath =
+    (import.meta.server ? useRequestURL().pathname : window.location.pathname)
+      .replace(/\/+$/, "") || "/";
+  if (publicRoutes.includes(currentPath)) {
+    return;
+  }
+
   // Detect if we should attempt restoration
   let shouldRestore = false;
 

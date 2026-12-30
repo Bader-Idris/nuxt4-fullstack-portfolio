@@ -322,10 +322,9 @@ async function deletePost() {
 }
 
 // Canonical & Multilingual SEO URL calculation
-const siteBaseUrl = computed(() => {
-  const raw = config.public.siteUrl || config.public.originUrl || "https://baderidris.com";
-  return String(raw).replace(/\/$/, "");
-});
+const siteBaseUrl = computed(() =>
+  resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl),
+);
 
 const currentLocalePath = computed(() => localePath(`/blog/${slug.value}`));
 const canonicalUrl = computed(() => `${siteBaseUrl.value}${currentLocalePath.value}`);

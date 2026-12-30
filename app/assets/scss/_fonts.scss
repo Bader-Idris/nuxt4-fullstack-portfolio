@@ -1,4 +1,4 @@
-/* Primary: Local optimized fonts */
+/* Primary: Local fallback fonts. Google Fonts are tried first via the head link. */
 
 /* 
    Using relative paths from app/assets/scss/ to public/fonts/ 
@@ -7,7 +7,7 @@
 */
 
 @font-face {
-  font-family: "Fira Code";
+  font-family: "Fira Code Local";
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -17,7 +17,7 @@
 }
 
 @font-face {
-  font-family: "Fira Code";
+  font-family: "Fira Code Local";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -27,7 +27,7 @@
 }
 
 @font-face {
-  font-family: "Fira Code";
+  font-family: "Fira Code Local";
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -57,7 +57,7 @@
 }
 
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
+  font-family: "IBM Plex Sans Arabic Local";
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -67,7 +67,7 @@
 }
 
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
+  font-family: "IBM Plex Sans Arabic Local";
   font-weight: 700;
   font-style: normal;
   font-display: swap;

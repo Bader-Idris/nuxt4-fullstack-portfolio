@@ -21,7 +21,7 @@ allowBuilds:
 # check how to change pkgs with: .pnpmfile.mjs at: https://pnpm.io/pnpmfile
 # ----------------------
 minimumReleaseAgeExclude:
-  - mongoose@9.7.0 || 9.13.2 || 9.14.1
+  - mongoose@9.7.0 || 9.13.2 || 9.14.1 || 9.14.2
   - '@nuxt/content@3.17.0'
   - '@takumi-rs/core-darwin-arm64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
   - '@takumi-rs/core-darwin-x64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'

@@ -31,7 +31,21 @@ body {
 /* Ensure Arabic/RTL uses the correct font stack */
 [dir="rtl"],
 [lang^="ar"] {
-  font-family: var(--font-family-main), $main-font !important;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans Arabic Local", "Fira Code", "Fira Code Local", monospace !important;
+}
+
+/* Arabic script needs more space between lines. Only for Arabic pages. */
+html[lang="ar"],
+html[lang="ar-PS"] {
+  line-height: 1.8;
+
+  :is(p, li, blockquote, dd, dt, figcaption, label, td, th) {
+    line-height: 1.8;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    line-height: 1.45;
+  }
 }
 a {
   text-decoration: none;

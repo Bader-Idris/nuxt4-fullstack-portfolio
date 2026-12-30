@@ -485,6 +485,10 @@ html[lang="es"] {
 }
 
 html[lang^="ar"] {
+  .game-controller {
+    line-height: normal;
+  }
+
   .mode-selector {
     direction: rtl;
   }

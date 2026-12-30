@@ -213,7 +213,7 @@ if (import.meta.server) {
     ogTitle: t("contact.title"),
     description: t("contact.description"),
     ogDescription: t("contact.description"),
-    ogUrl: `${config.public.siteUrl}${fullPathWithLocale.value}`,
+    ogUrl: `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${fullPathWithLocale.value}`,
   });
   
   defineOgImage("Default.takumi", {

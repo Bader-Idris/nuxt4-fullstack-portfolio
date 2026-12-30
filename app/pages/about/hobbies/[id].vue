@@ -10,7 +10,9 @@
 
 <script setup lang="ts">
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const localePath = useLocalePath();
+const config = useRuntimeConfig();
 
 const hobbyId = computed(() => route.params.id as string);
 
@@ -19,16 +21,37 @@ const hobbyTitle = computed(() => {
   return id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, ' ');
 });
 
+const seoTitle = computed(() => `${hobbyTitle.value} | Hobbies`);
+const seoDescription = computed(() => `Learn more about my ${hobbyTitle.value} hobby.`);
+const localizedPath = computed(() => localePath(`/about/hobbies/${hobbyId.value}`));
+const canonicalUrl = computed(
+  () => `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${localizedPath.value}`,
+);
+
 useSeoMeta({
-  title: () => `${hobbyTitle.value} | Hobbies`,
-  description: () => `Learn more about my ${hobbyTitle.value} hobby.`,
+  title: () => seoTitle.value,
+  description: () => seoDescription.value,
+  ogTitle: () => seoTitle.value,
+  ogDescription: () => seoDescription.value,
+  ogType: "article",
+  ogUrl: () => canonicalUrl.value,
+  twitterCard: "summary_large_image",
+  twitterTitle: () => seoTitle.value,
+  twitterDescription: () => seoDescription.value,
 });
 
 if (import.meta.server) {
+  defineOgImage("Default.takumi", {
+    title: seoTitle.value,
+    description: seoDescription.value,
+    language: locale.value,
+    path: localizedPath.value,
+  });
+
   useSchemaOrg([
     defineWebPage({
-      name: `${hobbyTitle.value} | Hobbies`,
-      description: `Learn more about my ${hobbyTitle.value} hobby.`,
+      name: seoTitle.value,
+      description: seoDescription.value,
     }),
   ]);
 }

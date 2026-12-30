@@ -74,6 +74,7 @@ import { elzeroProjectsList } from "~/apis/elzero_projects_data";
 
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
+const config = useRuntimeConfig();
 const isRtl = computed(() => locale.value === "ar");
 
 const stats = [
@@ -96,16 +97,39 @@ const stats = [
 
 const featuredProjects = computed(() => elzeroProjectsList.slice(0, 4));
 
+const seoTitle = computed(() => t("elzero_dashboard.title", "Elzero 50 Projects"));
+const seoDescription = computed(() =>
+  t("elzero_dashboard.subtitle", "A comprehensive collection of 50 frontend challenges."),
+);
+const localizedPath = computed(() => localePath("/projects/elzero-50-projects"));
+const canonicalUrl = computed(
+  () => `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${localizedPath.value}`,
+);
+
 useSeoMeta({
-  title: () => t("elzero_dashboard.title", "Elzero 50 Projects"),
-  description: () => t("elzero_dashboard.subtitle", "A comprehensive collection of 50 frontend challenges."),
+  title: () => seoTitle.value,
+  description: () => seoDescription.value,
+  ogTitle: () => seoTitle.value,
+  ogDescription: () => seoDescription.value,
+  ogType: "website",
+  ogUrl: () => canonicalUrl.value,
+  twitterCard: "summary_large_image",
+  twitterTitle: () => seoTitle.value,
+  twitterDescription: () => seoDescription.value,
 });
 
 if (import.meta.server) {
+  defineOgImage("Default.takumi", {
+    title: seoTitle.value,
+    description: seoDescription.value,
+    language: locale.value,
+    path: localizedPath.value,
+  });
+
   useSchemaOrg([
     defineWebPage({
-      name: t("elzero_dashboard.title", "Elzero 50 Projects"),
-      description: t("elzero_dashboard.subtitle", "A comprehensive collection of 50 frontend challenges."),
+      name: seoTitle.value,
+      description: seoDescription.value,
     })
   ]);
 }

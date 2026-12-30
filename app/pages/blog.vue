@@ -24,7 +24,7 @@ if (import.meta.server) {
     ogTitle: t("blog.title"),
     description: t("blog.description"),
     ogDescription: t("blog.description"),
-    ogUrl: `${config.public.siteUrl}${fullPathWithLocale.value}`,
+    ogUrl: `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${fullPathWithLocale.value}`,
   });
 
   defineOgImage("Default.takumi", {

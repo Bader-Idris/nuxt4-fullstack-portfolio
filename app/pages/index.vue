@@ -247,7 +247,7 @@ if (import.meta.server) {
     ogTitle: t("home.title"),
     description: t("home.description"),
     ogDescription: t("home.description"),
-    ogUrl: `${config.public.siteUrl}${fullPathWithLocale.value}`,
+    ogUrl: `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${fullPathWithLocale.value}`,
     ogImage: optimizedThumbnail,
     ogImageWidth: 1200,
     ogImageHeight: 630,

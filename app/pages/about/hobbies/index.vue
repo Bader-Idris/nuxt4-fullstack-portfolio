@@ -6,18 +6,41 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const localePath = useLocalePath();
+const config = useRuntimeConfig();
+
+const seoTitle = computed(() => t("about.hobbies.title"));
+const seoDescription = computed(() => t("about.hobbies.description"));
+const localizedPath = computed(() => localePath("/about/hobbies"));
+const canonicalUrl = computed(
+  () => `${resolveSiteBaseUrl(config.public.siteUrl, config.public.originUrl)}${localizedPath.value}`,
+);
 
 useSeoMeta({
-  title: t("about.hobbies.title"),
-  description: t("about.hobbies.description"),
+  title: () => seoTitle.value,
+  description: () => seoDescription.value,
+  ogTitle: () => seoTitle.value,
+  ogDescription: () => seoDescription.value,
+  ogType: "website",
+  ogUrl: () => canonicalUrl.value,
+  twitterCard: "summary_large_image",
+  twitterTitle: () => seoTitle.value,
+  twitterDescription: () => seoDescription.value,
 });
 
 if (import.meta.server) {
+  defineOgImage("Default.takumi", {
+    title: seoTitle.value,
+    description: seoDescription.value,
+    language: locale.value,
+    path: localizedPath.value,
+  });
+
   useSchemaOrg([
     defineWebPage({
-      name: t("about.hobbies.title"),
-      description: t("about.hobbies.description"),
+      name: seoTitle.value,
+      description: seoDescription.value,
     }),
   ]);
 }

@@ -906,32 +906,28 @@ export default defineNuxtConfig({
       fontsource: false,
       adobe: false,
     },
+    // One entry per weight. The module joins entries with the same name into one family.
     families: [
-      { name: "Fira Code", weights: [400, 600, 700], global: true,
-        src: [
-          { url: '/fonts/fira-code-v27-latin-400.woff2', format: 'woff2' },
-          { url: '/fonts/fira-code-v27-latin-600.woff2', format: 'woff2' },
-          { url: '/fonts/fira-code-v27-latin-700.woff2', format: 'woff2' }
-        ]
-      },
-      { name: "Cascadia Code", weights: [400, 700], global: true,
-        src: [
-          { url: '/fonts/cascadia-code/CascadiaCode-Regular.woff2', format: 'woff2' },
-          { url: '/fonts/cascadia-code/CascadiaCode-Bold.woff2', format: 'woff2' }
-        ]
-      },
-      { name: "IBM Plex Sans Arabic", weights: [400, 700], global: true,
-        src: [
-          { url: '/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2', format: 'woff2' },
-          { url: '/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.woff2', format: 'woff2' }
-        ]
-      }
+      // "Local" names are the fallback. The remote Google Fonts families are tried first.
+      { name: "Fira Code Local", weight: 400, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/fira-code-v27-latin-400.woff2', format: 'woff2' }] },
+      { name: "Fira Code Local", weight: 600, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/fira-code-v27-latin-600.woff2', format: 'woff2' }] },
+      { name: "Fira Code Local", weight: 700, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/fira-code-v27-latin-700.woff2', format: 'woff2' }] },
+      { name: "Cascadia Code", weight: 400, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/cascadia-code/CascadiaCode-Regular.woff2', format: 'woff2' }] },
+      { name: "Cascadia Code", weight: 700, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/cascadia-code/CascadiaCode-Bold.woff2', format: 'woff2' }] },
+      { name: "IBM Plex Sans Arabic Local", weight: 400, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2', format: 'woff2' }] },
+      { name: "IBM Plex Sans Arabic Local", weight: 700, style: "normal", global: true, fallbacks: [],
+        src: [{ url: '/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.woff2', format: 'woff2' }] },
     ],
     defaults: {
-      fallbacks: {
-        monospace: ['monospace'],
-        'sans-serif': ['IBM Plex Sans Arabic', 'sans-serif']
-      }
+      // No local metric fallback faces. The font stacks list the remote font first,
+      // then the local font files as the fallback.
+      fallbacks: []
     },
     experimental: {
       processCSSVariables: true
