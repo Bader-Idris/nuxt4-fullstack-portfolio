@@ -21,7 +21,7 @@ allowBuilds:
 # check how to change pkgs with: .pnpmfile.mjs at: https://pnpm.io/pnpmfile
 # ----------------------
 minimumReleaseAgeExclude:
-  - mongoose@9.7.0 || 9.13.2
+  - mongoose@9.7.0 || 9.13.2 || 9.14.1
   - '@nuxt/content@3.17.0'
   - '@takumi-rs/core-darwin-arm64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
   - '@takumi-rs/core-darwin-x64@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
@@ -33,7 +33,7 @@ minimumReleaseAgeExclude:
   - '@takumi-rs/core-win32-x64-msvc@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
   - '@takumi-rs/core@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
   - '@takumi-rs/helpers@1.8.0 || 1.8.1 || 2.0.2 || 2.5.11 || 2.14.0 || 2.21.0'
-  - electron@42.4.0 || 44.4.1 || 45.3.0
+  - electron@42.4.0 || 44.4.1 || 45.3.0 || 45.8.3
   - nuxt-schema-org@6.1.1
   - '@nuxtjs/seo@5.2.1 || 5.3.16'
   - nodemailer@8.0.11 || 10.0.9
@@ -62,7 +62,7 @@ minimumReleaseAgeExclude:
   - '@csstools/selector-resolve-nested@4.0.1'
   - postcss-nesting@14.0.1
   - '@mdream/rust-wasm32-wasi@1.5.12'
-  - tsx@4.23.10
+  - tsx@4.23.10 || 4.23.18
   - '@img/sharp-darwin-arm64@0.35.4'
   - '@img/sharp-darwin-x64@0.35.4'
   - '@img/sharp-freebsd-wasm32@0.35.4'
@@ -119,6 +119,12 @@ minimumReleaseAgeExclude:
   - '@iconify-json/material-symbols@1.2.102'
   - '@iconify-json/vscode-icons@1.2.104'
   - '@nuxt/icon@2.6.5'
+  - '@volar/language-core@2.4.35'
+  - '@volar/language-service@2.4.35'
+  - '@volar/source-map@2.4.35'
+  - '@volar/typescript@2.4.35'
+  - '@vue/language-core@3.4.4'
+  - vue-tsc@3.4.4
 
 overrides:
   # nuxt-schema-org: 6.0.4
@@ -127,9 +133,14 @@ overrides:
   # "@intlify/shared": 11.4.10 # removed: vue-i18n@11.4.25 & @intlify/core-base@11.4.25 require @intlify/shared@11.4.25 (getOwn)
   nitropack: 2.x.x
   nuxi: 3.x.x
-  vue: 3.5.45
-  vue-router: 5.6.1
+  vue: 3.5.48
+  vue-router: 5.7.6
   nuxt: 4.7.1
+  # @nuxtjs/seo@6.2.1 needs robots >=7.3.1, sitemap >=9.4.1, nuxt-site-config >=5.2.0;
+  # nuxt-ai-ready@3.7.1 ranges allow older ones, so pin all to one version
+  '@nuxtjs/robots': 7.3.1
+  '@nuxtjs/sitemap': 9.4.1
+  nuxt-site-config: 5.2.0
   # nuxt-ai-ready@2.3.4 needs ^5.3.15 (resolveI18nDomain); 5.3.14 broke the build
   # nuxtseo-shared: 5.3.16 # removed for @nuxtjs/seo 6.0.1 / nuxt-ai-ready 3.5.0
   # --- security overrides (pnpm audit) ---
@@ -145,10 +156,9 @@ patchedDependencies:
 permissions:
   '@nuxtjs/seo':
     skills: true
+  vue-router:
+    skills: false
   nuxt-ai-ready:
     skills: true
   nuxt-skew-protection:
     skills: true
-skills:
-  dirs:
-    - .agent/skills
