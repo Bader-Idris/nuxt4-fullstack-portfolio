@@ -486,7 +486,7 @@ html[lang="es"] {
 
 html[lang^="ar"] {
   .game-controller {
-    line-height: normal;
+    line-height: 1 !important;
   }
 
   .mode-selector {

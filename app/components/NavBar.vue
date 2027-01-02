@@ -254,7 +254,7 @@ header {
 
     html[lang="ar-PS"] &,
     html[lang="ar"] & {
-      line-height: normal;
+      line-height: 1 !important;
     }
 
     & > .name {

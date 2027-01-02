@@ -1,7 +1,7 @@
 <template>
   <div class="privacy-policy">
     <h1>Privacy Policy</h1>
-    <p class="last-updated">Last updated: May 10, 2026</p>
+    <p class="last-updated">Last updated: Jan 01, 2027</p>
 
     <section>
       <h2>1. Introduction</h2>
